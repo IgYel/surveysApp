@@ -18,7 +18,7 @@ const GOOGLE_SCRIPT_URL =
 
 const videoCodes = [
   { platform: "TikTok", code: "PRAGUE", icon: ttIcon },
-  { platform: "Instagram", code: "AHOY", icon: instaIcon },
+  { platform: "Instagram", code: "AHOJ", icon: instaIcon },
 ];
 
 const answers = [
