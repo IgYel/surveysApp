@@ -16,9 +16,10 @@ import charm2 from "./assets/bierCharm.png";
 const GOOGLE_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbx5_9Dm6niqvpPvbWOoz1vEg-Mb2olke-x_KF8Vj-uYQe8DpYZ4oH5pHwuSM8Mxw1VZ/exec";
 
-const FIRST_RELEASE = "2026-10-14";
-const INITIAL_CODE_COUNT = 2;
-const CODES_PER_RELEASE = 2;
+const videoCodes = [
+  { platform: "TikTok", code: "PRAGUE", icon: ttIcon },
+  { platform: "Instagram", code: "AHOY", icon: instaIcon },
+];
 
 const answers = [
   { label: "Lost on the street", icon: streetIcon },
@@ -28,52 +29,6 @@ const answers = [
   { label: "TikTok", icon: ttIcon },
 ];
 
-function getPragueDate() {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Prague",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-
-  const values = Object.fromEntries(
-    parts.map(({ type, value }) => [type, value])
-  );
-
-  return `${values.year}-${values.month}-${values.day}`;
-}
-
-function getCodeCount() {
-  const today = getPragueDate();
-
-  const start = new Date(`${FIRST_RELEASE}T00:00:00Z`);
-  const end = new Date(`${today}T00:00:00Z`);
-
-  let releases = 0;
-
-  for (
-    let date = new Date(start);
-    date <= end;
-    date.setUTCDate(date.getUTCDate() + 1)
-  ) {
-    const day = date.getUTCDay();
-
-    if (day === 3 || day === 5) {
-      releases++;
-    }
-  }
-
-  return INITIAL_CODE_COUNT + releases * CODES_PER_RELEASE;
-}
-
-function generateCodes(prefix, count) {
-  return Array.from({ length: count }, (_, index) => {
-    const number = count - index;
-
-    return `${prefix}${String(number).padStart(3, "0")}`;
-  });
-}
-
 function App() {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [submitted, setSubmitted] = useState(false);
@@ -81,7 +36,6 @@ function App() {
   const [showCodes, setShowCodes] = useState(false);
 
   const [shop, setShop] = useState(null);
-  const [codeCount, setCodeCount] = useState(getCodeCount);
 
   useEffect(() => {
     const savedShop = localStorage.getItem("surveyShop");
@@ -90,17 +44,6 @@ function App() {
       setShop(savedShop);
     }
   }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCodeCount(getCodeCount());
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const ttCodes = generateCodes("TT", codeCount);
-  const igCodes = generateCodes("IG", codeCount);
 
   function chooseShop(shopName) {
     localStorage.setItem("surveyShop", shopName);
@@ -143,20 +86,11 @@ function App() {
 
     if (answer === "Instagram" || answer === "TikTok") {
       setSelectedAnswer(answer);
-      setCodeCount(getCodeCount());
       setShowCodes(true);
       return;
     }
 
     submitAnswer(answer);
-  }
-
-  function handleCodeSelection(code) {
-    const platform = code.startsWith("TT")
-      ? "TikTok"
-      : "Instagram";
-
-    submitAnswer(platform, code);
   }
 
   if (!shop) {
@@ -221,53 +155,27 @@ function App() {
 
           <div className="codePanels">
 
-            {/* TIKTOK */}
-            <section className="codePanel">
-              <div className="codePanelHeader">
-                <img src={ttIcon} alt="" />
-                <h2>TikTok</h2>
-              </div>
+            {videoCodes.map(({ platform, code, icon }) => (
+              <section className="codePanel" key={platform}>
+                <div className="codePanelHeader">
+                  <img src={icon} alt="" />
+                  <h2>{platform}</h2>
+                </div>
 
-              <div className="codePanelList">
-                {ttCodes.map((code) => (
+                <div className="codePanelList">
                   <button
-                    key={code}
                     className={`codeOption ${
                       selectedAnswer === code ? "selected" : ""
                     }`}
                     disabled={sending}
-                    onClick={() => handleCodeSelection(code)}
+                    onClick={() => submitAnswer(platform, code)}
                   >
                     <span>{code}</span>
                     <span className="shine"></span>
                   </button>
-                ))}
-              </div>
-            </section>
-
-            {/* INSTAGRAM */}
-            <section className="codePanel">
-              <div className="codePanelHeader">
-                <img src={instaIcon} alt="" />
-                <h2>Instagram</h2>
-              </div>
-
-              <div className="codePanelList">
-                {igCodes.map((code) => (
-                  <button
-                    key={code}
-                    className={`codeOption ${
-                      selectedAnswer === code ? "selected" : ""
-                    }`}
-                    disabled={sending}
-                    onClick={() => handleCodeSelection(code)}
-                  >
-                    <span>{code}</span>
-                    <span className="shine"></span>
-                  </button>
-                ))}
-              </div>
-            </section>
+                </div>
+              </section>
+            ))}
 
           </div>
           <div className="noCodeContainer">
